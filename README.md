@@ -46,9 +46,10 @@ A comprehensive campus marketplace platform where students can buy, sell, and bo
 
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+)
 - **Backend**: Node.js, Express.js
-- **Database**: MySQL
+- **Database**: PostgreSQL (Neon, local, or any cloud PostgreSQL provider)
 - **Authentication**: JWT (JSON Web Tokens)
 - **File Upload**: Multer
+- **Email Service**: Nodemailer (via Gmail SMTP)
 - **Styling**: CSS Grid, Flexbox, CSS Variables
 - **Icons**: Font Awesome
 - **Fonts**: Inter (Google Fonts)
@@ -56,14 +57,14 @@ A comprehensive campus marketplace platform where students can buy, sell, and bo
 ## Installation & Setup
 
 ### Prerequisites
-- Node.js (v14 or higher)
-- MySQL (v8.0 or higher)
-- npm or yarn package manager
+- Node.js (v18 or higher recommended)
+- PostgreSQL (v14 or higher, e.g. Neon PostgreSQL, local pg)
+- npm package manager
 
 ### Step 1: Clone the Repository
 ```bash
-git clone <repository-url>
-cd campuskart
+git clone https://github.com/nishatirkey11/CampusKart.git
+cd CampusKart
 ```
 
 ### Step 2: Install Dependencies
@@ -72,38 +73,35 @@ npm install
 ```
 
 ### Step 3: Database Setup
-1. Create a MySQL database named `campuskart`
-2. Update database credentials in `server.js` if needed:
-   ```javascript
-   const db = mysql.createConnection({
-       host: 'localhost',
-       user: 'root',
-       password: '', // Your MySQL password
-       database: 'campuskart'
-   });
-   ```
+1. Create a PostgreSQL database named `campuskart` (locally or in the cloud, e.g. Neon).
+2. Set up the schema and sample data:
+   - For a local database, run:
+     ```bash
+     psql -d campuskart -f database_postgres.sql
+     ```
+   - Or run the SQL statements inside `database_postgres.sql` in your PostgreSQL client/console (e.g. PgAdmin, Neon SQL Editor).
 
 ### Step 4: Environment Configuration
-Create a `.env` file in the root directory:
+Create a `.env` file in the root directory and configure the environment variables:
 ```env
-PORT=3000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password_here
-DB_NAME=campuskart
-JWT_SECRET=your_secret_key_here
+PORT=8000
+DATABASE_URL=postgresql://username:password@localhost:5432/campuskart
+GMAIL_USER=your_gmail_username@gmail.com
+GMAIL_APP_PASSWORD=your_gmail_app_password
+NODE_ENV=development
 ```
+*(Note: `.env` is ignored by git to protect secrets. Never commit your `.env` file!)*
 
 ### Step 5: Start the Application
 ```bash
-# Development mode with auto-reload
+# Development mode with nodemon auto-reload
 npm run dev
 
 # Production mode
 npm start
 ```
 
-The application will be available at `http://localhost:3000`
+The application will be available at `http://localhost:8000`
 
 ## Default Admin Account
 
@@ -135,32 +133,35 @@ The system automatically creates an admin user:
 ## Database Schema
 
 ### Users Table
-- `id` - Primary key
+- `id` - Primary key (serial/auto-increment)
 - `name` - User's full name
 - `email` - Unique email address
-- `password` - Hashed password
+- `password` - Hashed password (bcrypt)
 - `class` - User's academic class/year
+- `phone` - Contact phone number
+- `enrollment_number` - Student enrollment/registration ID
 - `role` - User role (user/admin)
 - `created_at` - Account creation timestamp
 
 ### Items Table
-- `id` - Primary key
+- `id` - Primary key (serial/auto-increment)
 - `title` - Item title
 - `description` - Item description
-- `price` - Item price (0 for free items)
-- `category` - Item category
-- `mode` - Sale mode (buy/borrow/free)
-- `image_url` - Item image path
-- `seller_id` - Foreign key to users table
-- `status` - Approval status (pending/approved/rejected)
+- `price` - Item price (numeric, 0.00 for free items)
+- `category` - Item category (e.g., books, clothing, electronics, sports, lab-equipment)
+- `mode` - Listing mode (buy/borrow/free)
+- `image_url` - Uploaded item image filepath or external link
+- `phone` - Contact phone number for the item
+- `seller_id` - Foreign key referencing users table
+- `status` - Admin approval status (pending/approved/rejected)
 - `created_at` - Listing creation timestamp
 
 ### Orders Table
-- `id` - Primary key
-- `item_id` - Foreign key to items table
-- `buyer_id` - Foreign key to users table
-- `seller_id` - Foreign key to users table
-- `status` - Order status (pending/completed/cancelled)
+- `id` - Primary key (serial/auto-increment)
+- `item_id` - Foreign key referencing items table
+- `buyer_id` - Foreign key referencing users table (buyer)
+- `seller_id` - Foreign key referencing users table (seller)
+- `status` - Transaction status (pending/completed/cancelled)
 - `created_at` - Order creation timestamp
 
 ## Usage Guide
